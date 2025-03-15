@@ -7,7 +7,6 @@ from app.forms.form import ResumeUploadForm
 main = Blueprint('main', __name__)
 UPLOAD_FOLDER = 'data/uploads'
 
-# Ensure the upload directory exists
 if not os.path.exists(UPLOAD_FOLDER):
     os.makedirs(UPLOAD_FOLDER)
 
@@ -20,7 +19,6 @@ def home():
 @main.route('/upload', methods=['POST'])
 def upload():
     form = ResumeUploadForm()
-    results = []
     if form.validate_on_submit():
         files_paths = []
         for file in form.resumes.data:
@@ -28,14 +26,17 @@ def upload():
             file.save(file_path)
             files_paths.append(file_path)
             
-            results.append({
-                'filename': file.filename,
-            })
-            
-    
+        job_requirements = {
+            "skills": [s.strip() for s in form.skills.data.split(",") if s.strip()],
+            "experience": [e.strip() for e in form.experience.data.split(",") if e.strip()],
+            "education": [edu.strip() for edu in form.education.data.split(",") if edu.strip()]
+        }
+        
+        screened_results = resume_screener.screen_resumes(job_requirements, files_paths)
+
         for path in files_paths:
             os.remove(path)
 
-        return render_template('results.html', results=results)
+        return render_template('results.html', results=screened_results)
     else:
         return redirect(url_for('main.home', error="Form validation failed. Please check your inputs."))

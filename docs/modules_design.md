@@ -32,21 +32,18 @@ The Resume Screener module is the main module of the system. It contains functio
 [
   {
     "name": "John Doe",
-    "email": "john.doe@example.com",
     ...
     "classification": "Highly Qualified",
     "score": 10
   },
   {
     "name": "Jane Smith",
-    "email": "jane.smith@example.com"
     ...
     "classification": "Needs Review",
     "score": 8
   },
   {
     "name": "Alice Johnson",
-    "email": "alice.johnson@example.com"
     ...
     "classification": "Rejected",
     "score": 5
@@ -97,7 +94,11 @@ Skills: Python, Machine Learning, Flask
 ```python
 {
   "name": "John Doe",
-  "email": "john.doe@example.com",
+  "contact_info": {
+    "email": "john.doe@example.com",
+    "phone": "+1-234-567-8901",
+    "linkedin": "",
+  },
   "phone": "+1-234-567-8901",
   "education": ["B.Sc. in Computer Science, XYZ University"],
   "experience": ["Software Engineer at ABC Corp, 2019-2024"],
@@ -120,6 +121,11 @@ Skills: Python, Machine Learning, Flask
 - **Input**: Raw resume text (string)
 - **Output**: Dictionary with identified sections (education, experience, skills, etc.)
 - **Purpose**: Splits resume into logical sections using regex pattern matching
+
+`extract_name(resume_text: str) -> str`
+- **Input**: Raw resume text (string)
+- **Output**: Extracted name  
+- **Purpose**: Extracts the name from the resume text
 
 `extract_contact_info(resume_text: str) -> dict`
 - **Input**: Raw resume text (string)
