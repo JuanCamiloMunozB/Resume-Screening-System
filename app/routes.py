@@ -1,44 +1,41 @@
+import os
 from flask import Blueprint, request, render_template, redirect, url_for
-from PyPDF2 import PdfReader
-from app.models import preprocessor, classifier, ranker, validator
+from werkzeug.utils import secure_filename
+from app.models import resume_screener
+from app.forms.form import ResumeUploadForm
 
 main = Blueprint('main', __name__)
+UPLOAD_FOLDER = 'data/uploads'
 
-@main.route('/')
+# Ensure the upload directory exists
+if not os.path.exists(UPLOAD_FOLDER):
+    os.makedirs(UPLOAD_FOLDER)
+
+@main.route('/', methods=['GET'])
 def home():
+    form = ResumeUploadForm()
     error = request.args.get('error')
-    return render_template('index.html', error=error)
+    return render_template('index.html', error=error, form=form)
 
 @main.route('/upload', methods=['POST'])
 def upload():
-    files = request.files.getlist('resumes')
+    form = ResumeUploadForm()
     results = []
+    if form.validate_on_submit():
+        files_paths = []
+        for file in form.resumes.data:
+            file_path = os.path.join(UPLOAD_FOLDER, secure_filename(file.filename))
+            file.save(file_path)
+            files_paths.append(file_path)
+            
+            results.append({
+                'filename': file.filename,
+            })
+            
+    
+        for path in files_paths:
+            os.remove(path)
 
-    for file in files:
-        # Read the PDF and ensure it has exactly 1 page
-        try:
-            pdf_reader = PdfReader(file)
-            if len(pdf_reader.pages) != 1:
-                return redirect(url_for('main.home', error=f"File '{file.filename}' has more than one page. Please upload single-page resumes."))
-
-
-            # Extract text from the single page
-            text = pdf_reader.pages[0].extract_text() or ""
-
-        except Exception as e:
-            return redirect(url_for('main.home', error=f"Error reading '{file.filename}': {str(e)}"))
-
-        
-        # Process the resume using your modules (dummy calls shown)
-        # processed_text = preprocessor.process_text(text)
-        # classification = classifier.classify(processed_text)
-        # ranking = ranker.rank(classification)
-        # valid_summary = grammar_validator.validate_summary(processed_text)
-
-        # Store each file's result
-        results.append({
-            'filename': file.filename,
-        })
-
-    # Render a results page with the list of results
-    return render_template('results.html', results=results)
+        return render_template('results.html', results=results)
+    else:
+        return redirect(url_for('main.home', error="Form validation failed. Please check your inputs."))

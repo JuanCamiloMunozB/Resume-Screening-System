@@ -65,6 +65,12 @@ The Resume Screener module is the main module of the system. It contains functio
 - **Output**: List of resume dictionaries with classification and ranking
 - **Purpose**: Main function that screens resumes based on job requirements by calling other modules
 
+#### Helper Functions:
+
+`extract_text_from_pdf(pdf_path: str) -> str`
+- **Input**: Path to a PDF file
+- **Output**: Extracted text from the PDF
+- **Purpose**: Extracts text content from a PDF file
 
 ## 2. Preprocessor Module (`preprocessor.py`)
 
@@ -182,7 +188,7 @@ The classifier module contains functions that classify resumes based on job requ
 
 #### Main Function:
 
-`classify_resume(resume_data: dict, job_requirements: dict) -> str`
+`classify_resume(resume_data: dict, job_requirements: dict) -> dict`
 - **Input**: Resume data dictionary
 - **Output**: Classification string (e.g., "Highly Qualified", "Needs Review", "Rejected")
 - **Purpose**: Runs the resume through the DFA to determine classification

@@ -2,3 +2,5 @@ flask
 pyformlang
 PyPDF2
 pytest
+flask_wtf
+wtforms
