@@ -4,3 +4,4 @@ PyPDF2
 pytest
 flask_wtf
 wtforms
+textx

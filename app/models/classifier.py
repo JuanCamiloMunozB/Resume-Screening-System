@@ -75,18 +75,24 @@ if __name__ == "__main__":
     resumes = [
         {
             "name": "John Doe",
+            "email": "john.doe@example.com",
+            "phone": "+1-234-567-8901",
             "education": ["B.Sc. in Computer Science"],
             "experience": ["Software Engineer"],
             "skills": ["Python", "Machine Learning"]
         },
         {
             "name": "Jane Smith",
+            "email": "jane.smith@example.com",
+            "phone": "+1-234-567-8902",
             "education": ["B.Sc. in Mathematics"],
             "experience": [],
             "skills": ["Python"]
         },
         {
             "name": "Alice Johnson",
+            "email": "Alice.doe@example.com",
+            "phone": "+1-234-567-8903",
             "education": [],
             "experience": [],
             "skills": []
