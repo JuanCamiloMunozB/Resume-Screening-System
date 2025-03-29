@@ -99,7 +99,6 @@ Skills: Python, Machine Learning, Flask
     "phone": "+1-234-567-8901",
     "linkedin": "",
   },
-  "phone": "+1-234-567-8901",
   "education": ["B.Sc. in Computer Science, XYZ University"],
   "experience": ["Software Engineer at ABC Corp, 2019-2024"],
   "skills": ["Python", "Machine Learning", "Flask"]
@@ -166,8 +165,11 @@ The classifier module contains functions that classify resumes based on job requ
 ```python
 {
   "name": "John Doe",
-  "email": "john.doe@example.com",
-  "phone": "+1-234-567-8901",
+  "contact_info": {
+    "email": "john.doe@example.com",
+    "phone": "+1-234-567-8901",
+    "linkedin": "",
+  },
   "education": ["B.Sc. in Computer Science, XYZ University"],
   "experience": ["Software Engineer at ABC Corp, 2019-2024"],
   "skills": ["Python", "Machine Learning", "Flask"]
@@ -232,12 +234,12 @@ The Ranker module contains functions that rank resumes based on the completeness
 [
   {
     "name": "John Doe",
-    "email": "john.doe@example.com",
+    "contact_info": {...}
     ...
   },
   {
     "name": "Jane Smith",
-    "email": "jane.smith@example.com
+    "contact_info": {...}
     ...
   },
   ...
@@ -295,19 +297,20 @@ The Validator Module is responsible for checking the well-formedness and complet
 
 - **Summary Text**: The raw summary content extracted or generated from the resume.  
   _Example:_
-  ```python
+```python
   {
-    "personal_info": {
-      "full_name": "John Doe",
-      "email": "john.doe@example.com",
-      "phone": "+1-234-567-8901",
-      "location": "New York, USA",
-      "linkedin": "https://www.linkedin.com/in/johndoe",
-      "portfolio": "https://johndoe.dev"
-    },
-    "summary": "Software engineer with 5+ years of experience specializing in backend development, cloud computing, and microservices architecture."
+    "name": "John Doe",
+      "contact_info": {
+        "email": "john.doe@example.com",
+        "phone": "+1-234-567-8901",
+        "linkedin": "",
+      },
+      "education": ["B.Sc. in Computer Science, XYZ University"],
+      "experience": ["Software Engineer at ABC Corp, 2019-2024"],
+      "skills": ["Python", "Machine Learning", "Flask"]
+      "summary": "Software engineer with 5+ years of experience specializing in backend development, cloud computing, and microservices architecture."
   }
-  ```
+```
 
 - **Grammar Definition**: A context-free grammar (CFG) specification (typically stored in an external file) that defines the correct structure for the summary section.
 

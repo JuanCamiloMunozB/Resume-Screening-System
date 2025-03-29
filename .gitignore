@@ -13,3 +13,6 @@ env.bak/
 venv.bak/
 
 data/uploads
+
+.idea
+.vscode/
