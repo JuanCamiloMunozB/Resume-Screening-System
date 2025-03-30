@@ -1,4 +1,5 @@
 import os
+import json
 from flask import Blueprint, request, render_template, redirect, url_for
 from werkzeug.utils import secure_filename
 from app.models import resume_screener
@@ -27,9 +28,9 @@ def upload():
             files_paths.append(file_path)
             
         job_requirements = {
-            "skills": [s.strip() for s in form.skills.data.split(",") if s.strip()],
-            "experience": [e.strip() for e in form.experience.data.split(",") if e.strip()],
-            "education": [edu.strip() for edu in form.education.data.split(",") if edu.strip()]
+            "skills": json.loads(request.form.get("hidden_skills", "[]")),
+            "experience": json.loads(request.form.get("hidden_experience", "[]")),
+            "education": json.loads(request.form.get("hidden_education", "[]"))
         }
         
         screened_results = resume_screener.screen_resumes(job_requirements, files_paths)

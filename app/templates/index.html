@@ -23,18 +23,24 @@
                 <div class="content-container">
                     <form action="/upload" method="post" enctype="multipart/form-data" id="uploadForm">
                         {{ form.hidden_tag() }}
-                        
+
                         <div class="mb-3">
-                            <label for="skills" class="form-label">Required Skills (comma-separated)</label>
-                            {{ form.skills(class="form-control", id="skills", placeholder="Python, Machine Learning, Flask") }}
+                            <label for="skills" class="form-label">Required Skills</label>
+                            <div id="skills-container" class="tag-container"></div>
+                            {{ form.skills(class="form-control", id="skills", placeholder="Enter a skill and press Enter") }}
+                            {{ form.hidden_skills(id="hidden-skills") }}
                         </div>
                         <div class="mb-3">
-                            <label for="experience" class="form-label">Required Experience (comma-separated)</label>
-                            {{ form.experience(class="form-control", id="experience", placeholder="Software Engineer") }}
+                            <label for="experience" class="form-label">Required Experience</label>
+                            <div id="experience-container" class="tag-container"></div>
+                            {{ form.experience(class="form-control", id="experience", placeholder="Enter experience and press Enter") }}
+                            {{ form.hidden_experience(id="hidden-experience") }}
                         </div>
                         <div class="mb-3">
-                            <label for="education" class="form-label">Required Education (comma-separated)</label>
-                            {{ form.education(class="form-control", id="education", placeholder="B.Sc. in Computer Science") }}
+                            <label for="education" class="form-label">Required Education</label>
+                            <div id="education-container" class="tag-container"></div>
+                            {{ form.education(class="form-control", id="education", placeholder="Enter education and press Enter") }}
+                            {{ form.hidden_education(id="hidden-education") }}
                         </div>
                         
                         <div class="upload-box">

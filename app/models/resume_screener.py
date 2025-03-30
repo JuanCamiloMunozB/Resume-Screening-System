@@ -5,10 +5,12 @@ from app.models.ranker import rank_resumes
 from app.models.validator import validate_summary
 
 def screen_resumes(job_requirements: dict, resume_paths: list) -> list:
+    print(job_requirements)
     resumes = []
     for path in resume_paths:
         raw_text = extract_text_from_pdf(path)
         resume_data = preprocess_resume(raw_text)
+        print(resume_data)
         resume_data = classify_resume(resume_data, job_requirements)
         
         # Ensure a summary exists. If not, create a dummy one.

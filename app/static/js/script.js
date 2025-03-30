@@ -29,9 +29,6 @@ function updateFileList() {
         fileList.appendChild(fileItem);
     });
     
-    // Enable submit button if files exist
-    submitBtn.disabled = files.length === 0;
-    
     // Add event listeners to close (remove) buttons
     document.querySelectorAll('.close-btn').forEach(btn => {
         btn.addEventListener('click', function() {
@@ -42,6 +39,7 @@ function updateFileList() {
     });
 
     fileInput.value = "";
+    updateSubmitButtonState();
 }
 
 // Prevent default drag behaviors
@@ -89,4 +87,71 @@ uploadForm.addEventListener('submit', function(e) {
     }
     // Reassign fileInput.files to include everything
     fileInput.files = dataTransfer.files;
+});
+
+function setupTagInput(inputId, containerId, hiddenInputId) {
+    const input = document.getElementById(inputId);
+    const container = document.getElementById(containerId);
+    const hiddenInput = document.getElementById(hiddenInputId);
+    let values = [];
+    
+    input.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter' && input.value.trim() !== '') {
+            event.preventDefault();
+            addTag(input.value.trim());
+            input.value = '';
+        }
+    });
+    
+    function addTag(text) {
+        values.push(text);
+        updateHiddenInput();
+        
+        const tag = document.createElement('div');
+        tag.classList.add('tag');
+        tag.textContent = text;
+        
+        const closeBtn = document.createElement('span');
+        closeBtn.classList.add('close-btn');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() {
+            removeTag(text, tag);
+        });
+        
+        tag.appendChild(closeBtn);
+        container.appendChild(tag);
+        
+        updateSubmitButtonState();
+    }
+    
+    function removeTag(text, tagElement) {
+        values = values.filter(val => val !== text);
+        updateHiddenInput();
+        container.removeChild(tagElement);
+        updateSubmitButtonState();
+    }
+    
+    function updateHiddenInput() {
+        hiddenInput.value = JSON.stringify(values);
+    }
+}
+
+function updateSubmitButtonState() {
+    // Verificar que se tenga al menos un archivo
+    const isFilesValid = files.length > 0;
+    // Verificar que cada campo de tags tenga al menos un valor
+    const skills = JSON.parse(document.getElementById('hidden-skills').value || '[]');
+    const experience = JSON.parse(document.getElementById('hidden-experience').value || '[]');
+    const education = JSON.parse(document.getElementById('hidden-education').value || '[]');
+    const isTagsValid = skills.length > 0 && experience.length > 0 && education.length > 0;
+    
+    submitBtn.disabled = !(isFilesValid && isTagsValid);
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    setupTagInput('skills', 'skills-container', 'hidden-skills');
+    setupTagInput('experience', 'experience-container', 'hidden-experience');
+    setupTagInput('education', 'education-container', 'hidden-education');
+    // Inicialmente se verifica el estado del botón de enviar
+    updateSubmitButtonState();
 });
