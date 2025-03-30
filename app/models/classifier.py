@@ -70,15 +70,8 @@ def check_category(category: str, resume_data: dict, job_requirements: dict) -> 
     if category == "skills":   
         return all(any(req.lower() == item.lower() for item in items) for req in reqs)
     else:
-        
         return all(any(req in item for item in items) for req in reqs)
 
-def check_requirements(resume_data: dict, job_requirements: dict) -> bool:
-    
-    edu_ok = check_category("education", resume_data, job_requirements)
-    exp_ok = check_category("experience", resume_data, job_requirements)
-    skills_ok = check_category("skills", resume_data, job_requirements)
-    return edu_ok and exp_ok and skills_ok
 
 def classify_resume(resume_data: dict, job_requirements: dict) -> dict:
    
