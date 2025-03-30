@@ -56,7 +56,7 @@ def extract_education(text_section: str) -> list:
 
 def extract_experience(text_section: str) -> list:
     jobs = re.findall(r'(.+?),\s*(.+?),\s*(\d{4}-(\d{4}|Present))', text_section)
-    return [f"{job[0]} at {job[1]}, {job[2]}" for job in jobs]
+    return [f"{job[0]}, {job[1]}, {job[2]}" for job in jobs]
 
 # Test with the provided resume text
 if __name__ == "__main__":

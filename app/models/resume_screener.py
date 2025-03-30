@@ -1,15 +1,16 @@
-import PyPDF2
+import fitz
 from app.models.preprocessor import preprocess_resume
 from app.models.classifier import classify_resume
 from app.models.ranker import rank_resumes
 from app.models.validator import validate_summary
 
 def screen_resumes(job_requirements: dict, resume_paths: list) -> list:
-    print(job_requirements)
     resumes = []
     for path in resume_paths:
         raw_text = extract_text_from_pdf(path)
+        print(raw_text)
         resume_data = preprocess_resume(raw_text)
+        print(job_requirements)
         print(resume_data)
         resume_data = classify_resume(resume_data, job_requirements)
         
@@ -34,9 +35,8 @@ def screen_resumes(job_requirements: dict, resume_paths: list) -> list:
     return ranked_resumes
 
 def extract_text_from_pdf(pdf_path: str) -> str:
-    with open(pdf_path, "rb") as pdf:
-        reader = PyPDF2.PdfReader(pdf, strict=False)
+    with fitz.open(pdf_path) as pdf:
         raw_text = ""
-        for page in reader.pages:
-            raw_text += page.extract_text()
+        for page in pdf:
+            raw_text += page.get_text()
     return raw_text

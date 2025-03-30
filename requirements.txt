@@ -1,6 +1,6 @@
 flask
 pyformlang
-PyPDF2
+pymupdf
 pytest
 flask_wtf
 wtforms
