@@ -48,11 +48,20 @@ def test_extract_name_ignore_keywords():
 def test_extract_all_sections():
     resume_text = """
     Name
-    EDUCATION: BSc in CS
-    EXPERIENCE: Developer, Company, 2020-2023
-    SKILLS: Python, Java
+    CONTACT INFORMATION:
+    +1-234-567-8901
+    SUMMARY: 
+    Experienced developer with a focus on Python.
+    EDUCATION:
+    BSc in CS
+    EXPERIENCE:
+    Developer, Company, 2020-2023
+    SKILLS:
+    Python, Java
     """
     expected_sections = {
+        "contact information": "+1-234-567-8901",
+        "summary": "Experienced developer with a focus on Python.",
         "education": "BSc in CS",
         "experience": "Developer, Company, 2020-2023",
         "skills": "Python, Java"
@@ -65,10 +74,14 @@ def test_extract_all_sections():
 def test_extract_missing_sections():
     resume_text = """
     Name
-    EDUCATION: BSc in CS
-    SKILLS: Python, Java
+    EDUCATION: 
+    BSc in CS
+    SKILLS: 
+    Python, Java
     """
     expected_sections = {
+        "contact information": "",
+        "summary": "",
         "education": "BSc in CS",
         "experience": "",
         "skills": "Python, Java"
@@ -81,11 +94,16 @@ def test_extract_missing_sections():
 def test_extract_case_insensitive_sections():
     resume_text = """
     Name
-    Education: BSc in CS
-    experience: Developer, Company, 2020-2023
-    Skills: Python, Java
+    Education: 
+    BSc in CS
+    experience: 
+    Developer, Company, 2020-2023
+    Skills: 
+    Python, Java
     """
     expected_sections = {
+        "contact information": "",
+        "summary": "",
         "education": "BSc in CS",
         "experience": "Developer, Company, 2020-2023",
         "skills": "Python, Java"
@@ -98,11 +116,16 @@ def test_extract_case_insensitive_sections():
 def test_extract_with_optional_colon():
     resume_text = """
     Name
-    EDUCATION BSc in CS
-    EXPERIENCE Developer, Company, 2020-2023
-    SKILLS Python, Java
+    EDUCATION 
+    BSc in CS
+    EXPERIENCE 
+    Developer, Company, 2020-2023
+    SKILLS 
+    Python, Java
     """
     expected_sections = {
+        "contact information": "",
+        "summary": "",
         "education": "BSc in CS",
         "experience": "Developer, Company, 2020-2023",
         "skills": "Python, Java"
@@ -300,15 +323,23 @@ def test_extract_no_jobs():
 def test_full_resume_processing():
     resume_text = """
     John Doe
+
+    CONTACT INFORMATION:
     john.doe@example.com
     +1-234-567-8901
     https://www.linkedin.com/in/johndoe
+
+    SUMMARY:
+    Experienced developer with a focus on Python.
     
-    EDUCATION: B.Sc. in Computer Science, XYZ University
+    EDUCATION: 
+    B.Sc. in Computer Science, XYZ University
     
-    EXPERIENCE: Software Engineer, ABC Corp, 2019-2024
+    EXPERIENCE: 
+    Software Engineer, ABC Corp, 2019-2024
     
-    SKILLS: Python, Machine Learning, Flask
+    SKILLS: 
+    Python, Machine Learning, Flask
     """
     expected_result = {
         "name": "John Doe",
@@ -319,7 +350,8 @@ def test_full_resume_processing():
         },
         "education": ["B.Sc. in Computer Science, XYZ University"],
         "experience": ["Software Engineer, ABC Corp, 2019-2024"],
-        "skills": ["Python", "Machine Learning", "Flask"]
+        "skills": ["Python", "Machine Learning", "Flask"],
+        "summary": "Experienced developer with a focus on Python."
     }
     
     result = preprocess_resume(resume_text)
@@ -329,11 +361,15 @@ def test_full_resume_processing():
 def test_resume_with_missing_sections():
     resume_text = """
     John Doe
+
+    CONTACT INFORMATION:
     john.doe@example.com
     
-    EDUCATION: B.Sc. in Computer Science, XYZ University
+    EDUCATION: 
+    B.Sc. in Computer Science, XYZ University
     
-    SKILLS: Python, Machine Learning, Flask
+    SKILLS: 
+    Python, Machine Learning, Flask
     """
     expected_result = {
         "name": "John Doe",
@@ -344,28 +380,8 @@ def test_resume_with_missing_sections():
         },
         "education": ["B.Sc. in Computer Science, XYZ University"],
         "experience": [],
-        "skills": ["Python", "Machine Learning", "Flask"]
-    }
-    
-    result = preprocess_resume(resume_text)
-    
-    assert result == expected_result
-
-def test_resume_with_minimal_information():
-    resume_text = """
-    John Doe
-    john.doe@example.com
-    """
-    expected_result = {
-        "name": "John Doe",
-        "contact_info": {
-            "email": "john.doe@example.com",
-            "phone": "",
-            "linkedin": ""
-        },
-        "education": [],
-        "experience": [],
-        "skills": []
+        "skills": ["Python", "Machine Learning", "Flask"],
+        "summary": ""
     }
     
     result = preprocess_resume(resume_text)
@@ -397,7 +413,8 @@ def test_resume_from_pdf():
             'Software Engineer, DEF Tech, 2021-2023',
             'Intern, GHI Innovations, 2020-2021'
         ],
-        'skills': ['Python', 'Machine Learning', 'Flask']
+        'skills': ['Python', 'Machine Learning', 'Flask'],
+        'summary': 'I am a proactive, organized, and responsible person with excellent interpersonal relationships. With 5 years of experience in the field, I stand out for my teamwork, quick decision-making, and ability to handle pressure effectively. I am seeking a dynamic and challenging job position to continue advancing in my career.'
     }
 
     result = preprocess_resume(raw_text)

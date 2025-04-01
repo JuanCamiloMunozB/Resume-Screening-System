@@ -1,48 +1,46 @@
 import re
 
 def preprocess_resume(resume_text: str) -> dict:
-    name = extract_name(resume_text)
     sections = extract_sections(resume_text)
-    contact_info = extract_contact_info(resume_text)
-
     return {
-        "name": name,
-        "contact_info": contact_info,
+        "name": extract_name(resume_text),
+        "contact_info": extract_contact_info(sections.get("contact information", "")),
         "education": extract_education(sections.get("education", "")),
         "experience": extract_experience(sections.get("experience", "")),
-        "skills": extract_skills(sections.get("skills", ""))
+        "skills": extract_skills(sections.get("skills", "")),
+        "summary": extract_summary(sections.get("summary", "")),
     }
 
 def extract_name(resume_text: str) -> str:
     lines = resume_text.strip().split("\n")
     for line in lines:
-        if line.strip() and not re.search(r'@|\+?\d|EDUCATION|EXPERIENCE|SKILLS', line, re.IGNORECASE):
+        if line.strip() and not re.search(r'@|\+?\d|SUMMARY|EDUCATION|EXPERIENCE|SKILLS|CONTACT INFORMATION', line, re.IGNORECASE):
             return line.strip()
     return ""
 
 def extract_sections(resume_text: str) -> dict:
-    sections = {"education": "", "experience": "", "skills": ""}
-    
-    section_pattern = re.split(r'(?i)(EDUCATION|EXPERIENCE|SKILLS):?', resume_text)
-    
-    for i in range(1, len(section_pattern) - 1, 2):
-        section_name = section_pattern[i].strip().lower()
-        section_content = section_pattern[i + 1].strip()
+    sections = {"contact information": "", "education": "", "experience": "", "skills": "", "summary": ""}
+    section_pattern = re.compile(
+        r'(?:^|\n)[ \t]*'  # Match the start of the text or a newline
+        r'(SUMMARY|EDUCATION|EXPERIENCE|SKILLS|CONTACT INFORMATION)'  # Match specific section headers
+        r'[ \t]*:?[ \t]*(?:\n|$)',  # Allow optional spaces, tabs, and a colon after the header, followed by a newline
+        re.IGNORECASE
+    )
+    matches = list(section_pattern.finditer(resume_text))
 
-        if "education" in section_name:
-            sections["education"] = section_content
-        elif "experience" in section_name:
-            sections["experience"] = section_content
-        elif "skills" in section_name:
-            sections["skills"] = section_content
+    for i, match in enumerate(matches):
+        section_name = match.group(1).lower()
+        start_pos = match.end()
+        end_pos = matches[i + 1].start() if i + 1 < len(matches) else len(resume_text)
+        sections[section_name] = resume_text[start_pos:end_pos].strip()
 
     return sections
 
-def extract_contact_info(resume_text: str) -> dict:
+def extract_contact_info(text_section: str) -> dict:
     contact_info = {
-        "email": re.findall(r'[\w\.-]+@[\w\.-]+\.\w+', resume_text),
-        "phone": re.findall(r'\+?\d[\d\-\s]+\d', resume_text),
-        "linkedin": re.findall(r'https?://www\.linkedin\.com/in/\S+', resume_text)
+        "email": re.findall(r'[\w\.-]+@[\w\.-]+\.\w+', text_section),
+        "phone": re.findall(r'\+?\d[\d\-\s]+\d', text_section),
+        "linkedin": re.findall(r'https?://www\.linkedin\.com/in/\S+', text_section)
     }
     contact_info = {k: v[0] if v else "" for k, v in contact_info.items()}
     return contact_info
@@ -59,10 +57,17 @@ def extract_experience(text_section: str) -> list:
     jobs = re.findall(r'(.+?),\s*(.+?),\s*(\d{4}-(\d{4}|Present))', text_section)
     return [f"{job[0]}, {job[1]}, {job[2]}" for job in jobs]
 
-# Test with the provided resume text
+def extract_summary(text_section: str) -> str:
+    if not text_section.strip():
+        return ""
+
+    cleaned_lines = [" ".join(line.split()) for line in text_section.split("\n") if line.strip()]
+    return " ".join(cleaned_lines).strip()
+
 if __name__ == "__main__":
 
     import PyPDF2
+    import pprint
     pdf_path = "data/test_resumes/highly-qualified-resume.pdf"
     with open(pdf_path, "rb") as pdf:
         reader = PyPDF2.PdfReader(pdf, strict=False)
@@ -73,4 +78,6 @@ if __name__ == "__main__":
     print("Extracted PDF Text:")
     print(raw_text)
     print("Preprocessed PDF Resume:")
-    print(preprocess_resume(raw_text))
+    ppr = preprocess_resume(raw_text)
+    print(ppr)
+    pprint.pprint(ppr)
