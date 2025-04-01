@@ -1,12 +1,14 @@
 from pyformlang.fst import FST
 from pyformlang.finite_automaton import State, Symbol
+from typing import Optional
 
 def rank_resumes(resumes: list, job_requirements: dict) -> list:
-  
-    if not resumes or not job_requirements:
-        raise ValueError("La lista de resumes o los requisitos del trabajo no pueden estar vacíos")
+    if not resumes and not job_requirements:
+        raise ValueError("La lista de resumes y los requisitos del trabajo no pueden estar vacíos")
+    if not resumes:
+        raise ValueError("La lista de resumes no puede estar vacía")
 
-    fst = build_fst(job_requirements)
+    fst = build_fst(job_requirements) if job_requirements else None
 
     for resume in resumes:
         resume["score"] = score_resume(resume, fst)
@@ -33,7 +35,7 @@ def build_fst(job_requirements: dict) -> FST:
         "experience": 15
     }
 
-    # Construir transiciones
+    
     for category in ["skills", "education", "experience"]:
         for item in job_requirements.get(category, []):
           
@@ -48,23 +50,25 @@ def build_fst(job_requirements: dict) -> FST:
 
 
 def score_resume(resume_data: dict, fst: FST) -> int:
-  
-    score = 0
+    if not fst:
+        return 0
 
-    
+    score = 0
     category_weights = {
         "skills": 10,
         "education": 20,
         "experience": 15
     }
 
+    seen_items = set()  
     for category in ["skills", "education", "experience"]:
         for item in resume_data.get(category, []):
-        
-            outputs = list(fst.translate([Symbol(item.lower())]))  # 
-            if outputs:  
-              
-                score += sum(outputs[0])
+            item_lower = item.lower()
+            if item_lower not in seen_items:
+                seen_items.add(item_lower)
+                outputs = list(fst.translate([Symbol(item_lower)]))
+                if outputs:
+                    score += sum(outputs[0])
 
     return score
 

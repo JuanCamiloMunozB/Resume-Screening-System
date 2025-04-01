@@ -55,21 +55,12 @@ def extract_education(text_section: str) -> list:
     return [f"{d[0]} in {d[1]}, {d[2]}" for d in degrees]
 
 def extract_experience(text_section: str) -> list:
+    text_section = "\n".join(line.strip() for line in text_section.split("\n"))
     jobs = re.findall(r'(.+?),\s*(.+?),\s*(\d{4}-(\d{4}|Present))', text_section)
     return [f"{job[0]}, {job[1]}, {job[2]}" for job in jobs]
 
 # Test with the provided resume text
 if __name__ == "__main__":
-    resume_text = """
-    John Doe
-    john.doe@example.com
-    +1-234-567-8901
-    Education: B.Sc. in Computer Science, XYZ University
-    Experience: Software Engineer, ABC Corp, 2019-2024
-    Skills: Python, Machine Learning, Flask
-    """
-
-    #print(preprocess_resume(resume_text))
 
     import PyPDF2
     pdf_path = "data/test_resumes/highly-qualified-resume.pdf"
