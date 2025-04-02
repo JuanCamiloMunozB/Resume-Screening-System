@@ -15,6 +15,7 @@ if not os.path.exists(UPLOAD_FOLDER):
 def home():
     form = ResumeUploadForm()
     error = request.args.get('error')
+
     return render_template('index.html', error=error, form=form)
 
 @main.route('/upload', methods=['POST'])
@@ -33,11 +34,11 @@ def upload():
             "education": json.loads(request.form.get("hidden_education", "[]"))
         }
         
-        screened_results = resume_screener.screen_resumes(job_requirements, files_paths)
-
+        screened_results, invalid_resumes = resume_screener.screen_resumes(job_requirements, files_paths)
+        
         for path in files_paths:
             os.remove(path)
 
-        return render_template('results.html', results=screened_results)
+        return render_template('results.html', results=screened_results, invalid_resumes=invalid_resumes, job_requirements=job_requirements)
     else:
         return redirect(url_for('main.home', error="Form validation failed. Please check your inputs."))

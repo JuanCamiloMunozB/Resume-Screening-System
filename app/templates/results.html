@@ -74,14 +74,30 @@
 
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="content-container">
-                
+            
+
+                {% if job_requirements %}
+                    <div class="result-card mb-4">
+                        <h4 class="result-title text-center">Job Requirements</h4>
+                        {% for requirement, description in job_requirements.items() %}
+                            <div class="">
+                                <strong>{{ requirement|title }} Summary:</strong>
+                                <ul>
+                                    {% for item in description %}
+                                        <li>{{ item }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
                 {% if results %}
-                    {% for result in results %}
-                        {% if result.isValid %}
-                            <div class="result-card mb-4">
-                                <h5 class="result-title">{{result.name}}</h5>
-                                <hr>
+                    <div class="result-card mb-4">
+                        <h4 class="result-title text-center">Processed Resumes Ranking</h4>
+                        {% for result in results %}
+                            <div class="result-card mb-3">
+                                <h5 class="result-title">Resume: {{ result.filename }}</h5>
                                 <div class="info">
                                     <span class="classification-badge 
                                         {% if result.classification == 'Highly Qualified' %}classification-highly
@@ -90,29 +106,33 @@
                                         {{ result.classification }}
                                     </span>
                                 </div>
-                                
-                                <div class="info">
-                                    <p class="info"><strong>Score: </strong> {{ result.score }}</p>
-                                </div>
+                                <div class="info"> <p><strong>Score:</strong> {{ result.score }}</p></div>
                                 <hr>
                                 <div>
                                     {{ result.visualization|safe }}
                                 </div>
                             </div>
-                        {% else %}
-                            <div class="alert alert-danger" role="alert">
-                                <strong>Error:</strong> {{ result.errorMessage }}
-                            </div>
-                        {% endif %}
-                    {% endfor %}
+                        {% endfor %}
+                    </div>                    
                 {% else %}
                     <p class="text-center text-muted">No results to display.</p>
                 {% endif %}
-                
+
+                {% if invalid_resumes %}
+                    <div class="result-card mb-4">
+                        <h4 class="result-title text-center">Invalid Resumes</h4>
+                        <ul>
+                            {% for invalid in invalid_resumes %}
+                                <li>{{ invalid.filename }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
                 <div class="text-center mt-4">
                     <a href="{{ url_for('main.home') }}" class="btn upload-btn">Upload More Files</a>
                 </div>
-            </div>
+            
         </div>
     </div>
 </div>

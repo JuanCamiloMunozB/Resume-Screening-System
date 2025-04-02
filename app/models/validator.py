@@ -5,25 +5,29 @@ from textx import metamodel_from_str, metamodel_from_file
 RESUME_SUMMARY_GRAMMAR = r'''
 ResumeSummary:
     "{" 
-        "\"name\"" ":" name=STRING "," 
+        "\"name\"" ":" name=NonEmptyString "," 
         "\"contact_info\"" ":" contact_info=ContactInfo "," 
-        "\"education\"" ":" education=StringList "," 
-        "\"experience\"" ":" experience=StringList "," 
-        "\"skills\"" ":" skills=StringList "," 
-        "\"summary\"" ":" summary=STRING 
+        "\"education\"" ":" education=NonEmptyStringList "," 
+        "\"experience\"" ":" experience=NonEmptyStringList "," 
+        "\"skills\"" ":" skills=NonEmptyStringList "," 
+        "\"summary\"" ":" summary=NonEmptyString 
     "}"
 ;
 
 ContactInfo:
     "{" 
-        "\"email\"" ":" email=STRING "," 
-        "\"phone\"" ":" phone=STRING "," 
-        "\"linkedin\"" ":" linkedin=STRING 
+        "\"email\"" ":" email=NonEmptyString "," 
+        "\"phone\"" ":" phone=NonEmptyString "," 
+        "\"linkedin\"" ":" linkedin=NonEmptyString 
     "}"
 ;
 
-StringList:
-    "[" (elements+=STRING ("," elements+=STRING)*)? "]"
+NonEmptyString:
+    /"[^"]+"/;
+
+
+NonEmptyStringList:
+    "[" (elements+=NonEmptyString ("," elements+=NonEmptyString)*)? "]"
 ;
 '''
 
@@ -54,6 +58,7 @@ def parse_summary(summary_text: str, grammar: object) -> dict:
 def generate_visualization(parsed_summary: dict) -> str:
   
     html = f"""
+    <div class="info"><strong>Name:</strong> {parsed_summary.get("name", "")}</div>
     <div class="info"><strong>Email:</strong> {parsed_summary.get("contact_info", {}).get("email", "")}</div>
     <div class="info"><strong>Phone:</strong> {parsed_summary.get("contact_info", {}).get("phone", "")}</div>
     <div class="info"><strong>LinkedIn:</strong> <a href="{parsed_summary.get("contact_info", {}).get("linkedin", "#")}" target="_blank">{parsed_summary.get("contact_info", {}).get("linkedin", "")}</a></div>
