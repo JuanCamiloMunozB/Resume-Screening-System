@@ -49,6 +49,22 @@
             background: #f9f9f9;
             font-style: italic;
         }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        h1 {
+            text-align: center;
+        }
+        .info {
+            margin-bottom: 10px;
+        }
+        a {
+            color: #00897b;
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
@@ -62,26 +78,32 @@
                 
                 {% if results %}
                     {% for result in results %}
-                    <div class="result-card mb-3">
-                        <h5 class="result-title">{{ result.name }}</h5>
-                        <p class="text-muted">{{ result.email }} | {{ result.phone }}</p>
-                        
-                        <!-- Classification Badge -->
-                        <span class="classification-badge 
-                            {% if result.classification == 'Highly Qualified' %}classification-highly
-                            {% elif result.classification == 'Needs Review' %}classification-review
-                            {% else %}classification-rejected{% endif %}">
-                            {{ result.classification }}
-                        </span>
-                        
-                        <!-- Resume Score -->
-                        <p class="mt-2">Score: <strong>{{ result.score }}</strong></p>
-
-                        <!-- Summary Section -->
-                        <div class="summary-box mt-3">
-                            <p>{{ result.summary }}</p>
-                        </div>
-                    </div>
+                        {% if result.isValid %}
+                            <div class="result-card mb-4">
+                                <h5 class="result-title">{{result.name}}</h5>
+                                <hr>
+                                <div class="info">
+                                    <span class="classification-badge 
+                                        {% if result.classification == 'Highly Qualified' %}classification-highly
+                                        {% elif result.classification == 'Needs Review' %}classification-review
+                                        {% else %}classification-rejected{% endif %}">
+                                        {{ result.classification }}
+                                    </span>
+                                </div>
+                                
+                                <div class="info">
+                                    <p class="info"><strong>Score: </strong> {{ result.score }}</p>
+                                </div>
+                                <hr>
+                                <div>
+                                    {{ result.visualization|safe }}
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="alert alert-danger" role="alert">
+                                <strong>Error:</strong> {{ result.errorMessage }}
+                            </div>
+                        {% endif %}
                     {% endfor %}
                 {% else %}
                     <p class="text-center text-muted">No results to display.</p>
