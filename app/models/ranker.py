@@ -3,11 +3,6 @@ from pyformlang.finite_automaton import State, Symbol
 from typing import Optional
 
 def rank_resumes(resumes: list, job_requirements: dict) -> list:
-    if not resumes and not job_requirements:
-        raise ValueError("La lista de resumes y los requisitos del trabajo no pueden estar vacíos")
-    if not resumes:
-        raise ValueError("La lista de resumes no puede estar vacía")
-
     fst = build_fst(job_requirements) if job_requirements else None
 
     for resume in resumes:
