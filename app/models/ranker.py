@@ -51,14 +51,14 @@ def score_resume(resume_data: dict, fst: Optional[FST]) -> int:
         "experience": 15
     }
 
-    # Obtener los requisitos del FST
+   
     requirements = set()
     for transition in fst.transitions:
         if len(transition) >= 2:  
             from_state, symbol = transition[:2]  
             requirements.add(symbol.value.lower())
 
-    # Revisar cada categoría del currículum
+    
     for category in ["skills", "education", "experience"]:
         for item in resume_data.get(category, []):
             item_lower = item.lower()
