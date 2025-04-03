@@ -89,9 +89,10 @@ def generate_visualization(parsed_summary: dict) -> str:
     """
     return html
 
-def validate_summary(summary_text: str) -> Tuple[bool, Optional[str], Optional[str]]:
+def validate_summary(resume_data: dict) -> Tuple[bool, Optional[str], Optional[str]]:
   
     try:
+        summary_text = str(resume_data).replace("'", "\"")
         grammar = load_grammar()  
         parsed_summary = parse_summary(summary_text, grammar)
         html_visualization = generate_visualization(parsed_summary)

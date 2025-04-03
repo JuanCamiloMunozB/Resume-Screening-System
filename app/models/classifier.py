@@ -10,7 +10,7 @@ from pyformlang.finite_automaton import (
 def transition_exists(dfa: DeterministicFiniteAutomaton, state: State, symbol: Symbol) -> bool:
     return (state, symbol) in dfa._transition_function._transitions
 
-def build_dfa(job_requirements: dict) -> DeterministicFiniteAutomaton:
+def build_dfa() -> DeterministicFiniteAutomaton:
     
     dfa = DeterministicFiniteAutomaton()
     
@@ -75,7 +75,7 @@ def check_category(category: str, resume_data: dict, job_requirements: dict) -> 
 
 def classify_resume(resume_data: dict, job_requirements: dict) -> dict:
    
-    dfa = build_dfa(job_requirements)
+    dfa = build_dfa()
     
    
     E_sym = Symbol("E")
