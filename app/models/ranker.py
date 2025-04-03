@@ -12,28 +12,22 @@ def rank_resumes(resumes: list, job_requirements: dict) -> list:
 
 
 def build_fst(job_requirements: dict) -> FST:
-   
     fst = FST()
 
-   
     start_state = State(0)
     fst.add_start_state(start_state)
 
-   
     final_state = State(1)
     fst.add_final_state(final_state)
 
- 
     weights = {
         "skills": 10,
         "education": 20,
         "experience": 15
     }
 
-    
     for category in ["skills", "education", "experience"]:
         for item in job_requirements.get(category, []):
-          
             fst.add_transition(
                 start_state,
                 Symbol(item.lower()),
@@ -44,29 +38,40 @@ def build_fst(job_requirements: dict) -> FST:
     return fst
 
 
-def score_resume(resume_data: dict, fst: FST) -> int:
+def score_resume(resume_data: dict, fst: Optional[FST]) -> int:
     if not fst:
         return 0
 
     score = 0
+    seen_items = set()
+
     category_weights = {
         "skills": 10,
         "education": 20,
         "experience": 15
     }
 
-    seen_items = set()  
+    # Obtener los requisitos del FST
+    requirements = set()
+    for transition in fst.transitions:
+        if len(transition) >= 2:  
+            from_state, symbol = transition[:2]  
+            requirements.add(symbol.value.lower())
+
+    # Revisar cada categoría del currículum
     for category in ["skills", "education", "experience"]:
         for item in resume_data.get(category, []):
             item_lower = item.lower()
             if item_lower not in seen_items:
                 seen_items.add(item_lower)
-                outputs = list(fst.translate([Symbol(item_lower)]))
-                if outputs:
-                    score += sum(outputs[0])
+
+                
+                for requirement in requirements:
+                    if requirement in item_lower:  
+                        score += category_weights.get(category, 0) 
+                        break  
 
     return score
-
 
 if __name__ == "__main__":
     job_requirements = {
