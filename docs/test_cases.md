@@ -1,0 +1,126 @@
+# **Test Design Document**
+
+## **1. Introduction**
+
+This Test Design Document outlines the comprehensive testing approach for validating the functionality and reliability of the Resume Screening System. It includes test objectives, environment setup, scenarios, and test cases applicable to the system’s core modules, with flexibility to accommodate future module expansions (e.g., ranking, classification, grammar validation).
+
+## **2. Test Objectives**
+
+- To validate the correctness and completeness of resume preprocessing (e.g., extraction of contact info, skills, education, experience).
+- To test edge cases such as missing fields, malformed input, and diverse section formats.
+
+## **3. Scope**
+
+### **In-Scope:**
+- Testing resume parsing and preprocessing with regex (`preprocessor.py`).
+- FST-based rankings (`ranker.py`)
+- DFA-based classification (`classifier.py`)
+- CFG-based summary validation (`validator.py`)
+
+## **4. Test Environment**
+
+| Component              | Details                                 |
+|------------------------|-----------------------------------------|
+| Operating System       | Linux / Windows / macOS                 |
+| Python Version         | 3.10+                                   |
+| Test Framework         | Pytest                                  |
+| Dependencies           | `pymupdf`, `re`, `textx`, `pyformlang`  |
+| Data Directory         | `data/test_resumes/`                    |
+
+## **5. Test Scenarios**
+
+### **5.1 Resume Preprocessing**
+
+| ID     | Scenario Description                            |
+|--------|--------------------------------------------------|
+| TS-01  | Extracting name from resume header              |
+| TS-02  | Parsing contact information from various layouts|
+| TS-03  | Extracting section content using flexible headers|
+| TS-04  | Handling missing or optional sections           |
+| TS-05  | Extracting structured skills, education, and experience |
+| TS-06  | Processing resumes with inconsistent formatting |
+| TS-07  | Full resume preprocessing and validation        |
+| TS-08  | PDF resume parsing and integration              |
+
+### **5.2 Resume Classification**
+
+### **5.3 Resume Ranking**
+
+### **5.4 Resume Validation**
+
+## **6. Test Cases**
+
+### **Module: preprocessor.py**
+
+#### **Test Case Group: Name Extraction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output   |
+|---------|--------------------------------------------|----------------------------------|-------------------|
+| TC-01.1 | Simple full name extraction                | "John Doe..."                    | "John Doe"        |
+| TC-01.2 | Title in name                              | "Dr. Jane Smith..."              | "Dr. Jane Smith"  |
+| TC-01.3 | No name present                            | Resume with sections only        | ""                |
+
+#### **Test Case Group: Section Parsing**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-02.1 | All major sections present                 | Resume with all headers          | Dict with all section values            |
+| TC-02.2 | Case-insensitive headers                   | Lowercase/mixed-case headers     | Correct section values                  |
+| TC-02.3 | Headers without colon                      | "EDUCATION" instead of "EDUCATION:" | Correct section mapping             |
+
+#### **Test Case Group: Contact Info Extraction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-03.1 | Full contact details                       | Resume with email, phone, LinkedIn | All fields populated                 |
+| TC-03.2 | Partial contact info                       | Email only                       | Missing fields set as empty             |
+| TC-03.3 | Multiple emails                            | Two email addresses              | First email captured                    |
+| TC-03.4 | Phone in varied format                     | "Phone: 123 456 7890"            | Correct phone number extracted          |
+
+#### **Test Case Group: Skills Extraction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-04.1 | Comma-separated list                       | "Python, Java..."                | List of skills                          |
+| TC-04.2 | Newline-separated skills                   | "Python\nJava..."                | List of skills                          |
+| TC-04.3 | Mixed format                               | "Python, Java\nSQL..."           | List of skills                          |
+| TC-04.4 | Empty skills section                       | ""                               | []                                      |
+
+#### **Test Case Group: Education Extraction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-05.1 | Single degree                              | "BSc in CS, XYZ University"      | List with one item                      |
+| TC-05.2 | Multiple degrees                           | Multiple degrees listed          | List with all degrees                   |
+| TC-05.3 | No formal degrees                          | Online course references         | []                                      |
+| TC-05.4 | Degree with extra text                     | "Education history:\nBSc..."     | Only degree returned                    |
+
+#### **Test Case Group: Experience Extraction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-06.1 | Single job entry                           | "Software Engineer..."           | List with one entry                     |
+| TC-06.2 | Multiple jobs                              | Multiple entries                 | List with all experiences               |
+| TC-06.3 | 'Present' format                           | "2020-Present"                   | Proper handling                         |
+| TC-06.4 | No experience                              | "No prior experience"            | []                                      |
+
+#### **Test Case Group: Full Resume Processing**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-07.1 | All fields present                         | Formatted resume text            | Dictionary with extracted data          |
+| TC-07.2 | Missing optional sections                  | Resume with some fields absent   | Missing fields populated with defaults  |
+
+#### **Test Case Group: PDF Integration**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output                         |
+|---------|--------------------------------------------|----------------------------------|-----------------------------------------|
+| TC-08.1 | Parse real PDF                             | "highly-qualified-resume.pdf"    | Dictionary with extracted data          |
+
+
+
+### **Module: classifier.py**
+
+### **Module: ranker.py**
+
+### **Module: validator.py**
