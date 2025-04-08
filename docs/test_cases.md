@@ -115,7 +115,7 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID   | Description                                | Input Data                       | Expected Output                         |
 |---------|--------------------------------------------|----------------------------------|-----------------------------------------|
-| TC-08.1 | Parse real PDF                             | "highly-qualified-resume.pdf"    | Dictionary with extracted data          |
+| TC-08.1 | Parse real PDF                             | "valid-summary-resume.pdf"    | Dictionary with extracted data          |
 
 
 
