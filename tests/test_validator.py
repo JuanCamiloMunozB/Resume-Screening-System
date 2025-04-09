@@ -22,7 +22,6 @@ def valid_summary_text():
 
 
 
-
 def test_valid_parse_structure(valid_summary_text):
     grammar = load_grammar()
     parsed = parse_summary(valid_summary_text, grammar)
