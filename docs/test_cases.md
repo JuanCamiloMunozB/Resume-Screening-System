@@ -44,6 +44,14 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 ### **5.2 Resume Classification**
 
+| ID     | Scenario Description                                                       |
+|--------|-----------------------------------------------------------------------------|
+| TS-01  | Classify a resume that fully matches all job requirements                  |
+| TS-02  | Handle a resume with partial matches in experience                         |
+| TS-03  | Reject a resume that doesn't match any requirement                         |
+| TS-04  | Reject an empty resume (no education, skills, or experience)               |
+| TS-05  | Process a resume with only education and no other sections                 |
+
 ### **5.3 Resume Ranking**
 
 ### **5.4 Resume Validation**
@@ -120,6 +128,21 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 
 ### **Module: classifier.py**
+
+## **6. Test Cases**
+
+### **Module: classifier.py**
+
+#### **Test Case Group: Resume Classification**
+
+| TC-ID   | Description                                    | Input Data                                                                                                                                                        | Expected Output         |
+|---------|------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------|
+| TC-01.1 | Fully matches all job requirements             | education = ["B.Sc. in Computer Science"]<br>experience = ["Software Engineer at ABC Corp"]<br>skills = ["Python", "Machine Learning", "Flask"]                 | classification = "Highly Qualified" |
+| TC-01.2 | Partial match: experience is insufficient      | education = ["B.Sc. in Computer Science"]<br>experience = ["Intern at Tech Company"]<br>skills = ["Python", "Machine Learning", "Flask"]                         | classification = "Needs Review"     |
+| TC-01.3 | No match in any category                       | education = ["High School"]<br>experience = ["Salesperson"]<br>skills = ["Communication", "Teamwork"]                                                             | classification = "Rejected"         |
+| TC-01.4 | Completely empty resume                        | education = []<br>experience = []<br>skills = []                                                                                                                  | classification = "Rejected"         |
+| TC-01.5 | Resume with only education                     | education = ["B.Sc. in Computer Science"]<br>experience = []<br>skills = []                                                                                       | classification = "Needs Review"     |
+
 
 ### **Module: ranker.py**
 
