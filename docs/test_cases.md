@@ -44,13 +44,15 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 ### **5.2 Resume Classification**
 
-| ID     | Scenario Description                                                       |
-|--------|-----------------------------------------------------------------------------|
-| TS-01  | Classify a resume that fully matches all job requirements                  |
-| TS-02  | Handle a resume with partial matches in experience                         |
-| TS-03  | Reject a resume that doesn't match any requirement                         |
-| TS-04  | Reject an empty resume (no education, skills, or experience)               |
-| TS-05  | Process a resume with only education and no other sections                 |
+### **5.2 Resume Classification**
+
+| ID     | Scenario Description                                                                 |
+|--------|----------------------------------------------------------------------------------------|
+| TS-01  | Full Match Classification                             |
+| TS-02  | Partial Matches                                            |
+| TS-03  | Single Section Present|
+| TS-04  | Rejection Cases |
+
 
 ### **5.3 Resume Ranking**
 
@@ -127,21 +129,50 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 
 
-### **Module: classifier.py**
 
-## **6. Test Cases**
 
 ### **Module: classifier.py**
 
-#### **Test Case Group: Resume Classification**
+#### **Test Case Group: Full Match Classification**
 
-| TC-ID   | Description                                    | Input Data                                                                                                                                                        | Expected Output         |
-|---------|------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------|
-| TC-01.1 | Fully matches all job requirements             | education = ["B.Sc. in Computer Science"]<br>experience = ["Software Engineer at ABC Corp"]<br>skills = ["Python", "Machine Learning", "Flask"]                 | classification = "Highly Qualified" |
-| TC-01.2 | Partial match: experience is insufficient      | education = ["B.Sc. in Computer Science"]<br>experience = ["Intern at Tech Company"]<br>skills = ["Python", "Machine Learning", "Flask"]                         | classification = "Needs Review"     |
-| TC-01.3 | No match in any category                       | education = ["High School"]<br>experience = ["Salesperson"]<br>skills = ["Communication", "Teamwork"]                                                             | classification = "Rejected"         |
-| TC-01.4 | Completely empty resume                        | education = []<br>experience = []<br>skills = []                                                                                                                  | classification = "Rejected"         |
-| TC-01.5 | Resume with only education                     | education = ["B.Sc. in Computer Science"]<br>experience = []<br>skills = []                                                                                       | classification = "Needs Review"     |
+| TC-ID     | Description                                  | Input Data                                                                                   | Expected Output       |
+|-----------|----------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
+| Test Case | Fully matches all job requirements           | B.Sc. in CS, Software Engineer, Python + Machine Learning + Flask                           | "Highly Qualified"    |
+| Test Case | Skills match with case variation             | B.Sc. in CS, Software Engineer, python + MACHINE LEARNING + flask                           | "Highly Qualified"    |
+
+
+
+#### **Test Case Group: Partial Matches**
+
+| TC-ID     | Description                                           | Input Data                                                                                   | Expected Output       |
+|-----------|-------------------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
+| Test Case | Partial: experience is insufficient                   | B.Sc. in CS, Intern at Tech Company, Python + Machine Learning + Flask                       | "Needs Review"        |
+| Test Case | Partial: invalid education, valid experience/skills   | Bachelor of Arts in Literature, Software Engineer, Python + Machine Learning + Flask        | "Needs Review"        |
+| Test Case | Partial: typo in one skill                            | B.Sc. in CS, Software Engineer, Pyhton + Machine Learning + Flask                            | "Needs Review"        |
+| Test Case | Partial: no skills, valid exp and edu                 | B.Sc. in CS, Software Engineer, []                                                           | "Needs Review"        |
+| Test Case | Partial: no experience, valid edu and skills          | B.Sc. in CS, [], Python + Machine Learning + Flask                                           | "Needs Review"        |
+| Test Case | Partial: valid exp and edu, partial match in skills   | B.Sc. in CS, Software Engineer, Python + Excel                                               | "Needs Review"        |
+| Test Case | Partial: similar education string                     | Bachelor in Computing, Software Engineer, Python + Machine Learning + Flask                 | "Needs Review"        |
+
+
+
+#### **Test Case Group: Single Section Present**
+
+| TC-ID     | Description                           | Input Data                                             | Expected Output       |
+|-----------|---------------------------------------|--------------------------------------------------------|-----------------------|
+| Test Case | Only education present                | B.Sc. in CS, [], []                                    | "Needs Review"        |
+| Test Case | Only skills present                   | [], [], Python + Machine Learning + Flask              | "Needs Review"        |
+| Test Case | Only experience present               | [], Software Engineer, []                              | "Needs Review"        |
+
+
+
+#### **Test Case Group: Rejection Cases**
+
+| TC-ID     | Description                           | Input Data                                                              | Expected Output       |
+|-----------|---------------------------------------|-------------------------------------------------------------------------|-----------------------|
+| Test Case | Completely empty resume               | [], [], []                                                              | "Rejected"            |
+| Test Case | Irrelevant education, exp, and skills | Dance Certification, Actor, Singing + Public Speaking                   | "Rejected"            |
+| Test Case | No match in any category              | High School, Salesperson, Communication + Teamwork                      | "Rejected"            |
 
 
 ### **Module: ranker.py**
