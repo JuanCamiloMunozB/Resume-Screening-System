@@ -94,3 +94,70 @@ def test_html_structure_consistency(valid_resume_text):
     assert html.count("<ul>") == 3  
     assert html.count("</ul>") == 3
     assert html.count("<li>") == len(parsed["education"]) + len(parsed["experience"]["companies"]) + len(parsed["skills"])
+
+
+def test_validation_fails_on_missing_experience():
+    summary = (
+        "Son Goku is a proactive engineer. "
+        "Holding Master of Science in AI from Stanford. "
+        "His strengths lie in Python and Flask. "
+        "He can be reached at goku@kamehouse.com, 234-567-8901, or via LinkedIn at linkedin.com/in/goku."
+    )
+    valid, html, error = validate_summary(summary)
+    assert not valid
+    assert html is None
+    assert error is not None
+
+
+
+
+def test_validation_with_typo_in_email():
+    summary = (
+        "Son Goku is a proactive engineer. "
+        "Holding Master of Science in AI from Stanford. "
+        "He is a senior engineer that has accumulated 5 years of experience at ABC Corp. "
+        "His strengths lie in Python and Flask. "
+        "He can be reached at goku[at]kamehouse.com, 234-567-8901, or via LinkedIn at linkedin.com/in/goku."
+    )
+    valid, html, error = validate_summary(summary)
+    assert not valid
+
+
+def test_validation_with_nonstandard_phone_format():
+    summary = (
+        "Son Goku is a proactive engineer. "
+        "Holding Master of Science in AI from Stanford. "
+        "He is a senior engineer that has accumulated 5 years of experience at ABC Corp. "
+        "His strengths lie in Python and Flask. "
+        "He can be reached at goku@kamehouse.com, (234)567-8901, or via LinkedIn at linkedin.com/in/goku."
+    )
+    valid, html, error = validate_summary(summary)
+    assert valid
+
+
+def test_validation_with_uppercase_linkedin():
+    summary = (
+        "Son Goku is a proactive engineer. "
+        "Holding Master of Science in AI from Stanford. "
+        "He is a senior engineer that has accumulated 5 years of experience at ABC Corp. "
+        "His strengths lie in Python and Flask. "
+        "He can be reached at goku@kamehouse.com, 234-567-8901, or via LinkedIn at LINKEDIN.COM/IN/GOKU."
+    )
+    valid, html, error = validate_summary(summary)
+    assert valid
+
+
+
+
+def test_summary_with_duplicate_skills():
+    summary = (
+        "Son Goku is a proactive engineer. "
+        "Holding Bachelor of Science in Engineering from Tokyo University. "
+        "He is a senior engineer that has accumulated 5 years of experience at Capsule Corp. "
+        "His strengths lie in Python, Python, Flask, Flask. "
+        "He can be reached at goku@kamehouse.com, 234-567-8901, or via LinkedIn at linkedin.com/in/goku."
+    )
+    valid, html, error = validate_summary(summary)
+    assert valid
+
+
