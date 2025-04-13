@@ -57,6 +57,20 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 ### **5.4 Resume Validation**
 
+### **5.4 Resume Validation**
+
+| ID     | Scenario Description                                                                 |
+|--------|----------------------------------------------------------------------------------------|
+| TS-01  | Parse a well-structured resume and validate presence of all fields                   |
+| TS-02  | Generate HTML from valid parsed summary and check for correct content                |
+| TS-03  | Fail validation when NameSentence is missing                                       |
+| TS-04  | Fail validation when ContactSentence is missing                                    |
+| TS-05  | Ensure order of education entries is preserved                                       |
+| TS-06  | Validate input with alternative but valid formats (e.g., case/format variations)     |
+| TS-07  | Detect errors when experience information is missing                                 |
+| TS-08  | Handle duplicate skills gracefully and validate consistent parsing                   |
+
+
 ## **6. Test Cases**
 
 ### **Module: preprocessor.py**
@@ -124,7 +138,7 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID   | Description                                | Input Data                       | Expected Output                         |
 |---------|--------------------------------------------|----------------------------------|-----------------------------------------|
-| TC-08.1 | Parse real PDF                             | "highly-qualified-resume.pdf"    | Dictionary with extracted data          |
+| TC-08.1 | Parse real PDF                             | "valid-summary-resume.pdf"    | Dictionary with extracted data          |
 
 
 
@@ -177,3 +191,56 @@ This Test Design Document outlines the comprehensive testing approach for valida
 ### **Module: ranker.py**
 
 ### **Module: validator.py**
+
+#### **Test Case Group: Parse a well-structured resume and validate presence of all fields**
+
+| TC-ID   | Description                                | Input Data        | Expected Output                                      |
+|---------|--------------------------------------------|-------------------|------------------------------------------------------|
+| TC-01.1 | Valid resume parses correct structure       | Formatted resume  | All fields extracted correctly (name, education, etc)|
+| TC-01.2 | No quote characters around extracted name   | Formatted resume  | `parsed["name"]` does not start/end with quotes      |
+| TC-01.3 | Entire summary validates successfully       | Formatted resume  | Validation returns True, HTML is generated           |
+
+#### **Test Case Group: Generate HTML from valid parsed summary and check for correct content**
+
+| TC-ID   | Description                                 | Input Data        | Expected Output                                      |
+|---------|---------------------------------------------|-------------------|------------------------------------------------------|
+| TC-02.1 | HTML contains expected values for summary   | Formatted resume  | `<li>` and `<strong>` blocks present                 |
+| TC-02.2 | HTML structure contains expected tags count | Formatted resume  | Exactly 3 `<ul>` and correct count of `<li>`s        |
+
+#### **Test Case Group: Fail validation when NameSentence is missing**
+
+| TC-ID   | Description                               | Input Data             | Expected Output                        |
+|---------|-------------------------------------------|------------------------|----------------------------------------|
+| TC-03.1 | Resume without a name triggers error      | Resume without name    | Validation fails, error is not None    |
+
+#### **Test Case Group: Fail validation when ContactSentence is missing**
+
+| TC-ID   | Description                                | Input Data                | Expected Output                      |
+|---------|--------------------------------------------|---------------------------|--------------------------------------|
+| TC-04.1 | Resume missing contact info fails parsing  | Resume without contact    | Validation fails, error is not None  |
+| TC-04.2 | Email with invalid format triggers error   | Email: goku[at]mail.com   | Validation fails, error is not None  |
+
+#### **Test Case Group: Ensure order of education entries is preserved**
+
+| TC-ID   | Description                                | Input Data        | Expected Output                                |
+|---------|--------------------------------------------|-------------------|------------------------------------------------|
+| TC-05.1 | Master’s should appear before Bachelor’s   | Formatted resume  | First entry is Master’s, second is Bachelor’s  |
+
+#### **Test Case Group: Validate input with alternative but valid formats**
+
+| TC-ID   | Description                                 | Input Data                         | Expected Output         |
+|---------|---------------------------------------------|------------------------------------|-------------------------|
+| TC-06.1 | Accept phone number with parentheses format | Phone: (234)567-8901               | Validation success      |
+| TC-06.2 | Accept LinkedIn with uppercase letters      | LINKEDIN.COM/IN/GOKU               | Validation success      |
+
+#### **Test Case Group: Detect errors when experience information is missing**
+
+| TC-ID   | Description                                 | Input Data             | Expected Output                    |
+|---------|---------------------------------------------|------------------------|------------------------------------|
+| TC-07.1 | Resume missing experience section fails     | Resume without exp     | Validation fails, error returned  |
+
+#### **Test Case Group: Handle duplicate skills gracefully and validate consistent parsing**
+
+| TC-ID   | Description                                 | Input Data               | Expected Output                    |
+|---------|---------------------------------------------|--------------------------|------------------------------------|
+| TC-08.1 | Repeated skills are accepted and parsed     | Resume with duplicates   | Validation passes successfully     |

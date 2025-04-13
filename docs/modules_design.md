@@ -21,6 +21,52 @@ A valid resume should be structured with clearly defined sections. The expected 
 - Must be labeled explicitly as **SUMMARY**.
 - Should be a block of text summarizing the candidate’s profile.
 - Line breaks will be removed to create a single coherent paragraph.
+- To ensure consistent and meaningful summaries, the system validates the **SUMMARY** section using a context-free grammar (CFG), as defined below:
+
+#### 3.1 Name Sentence
+- **Format:**  
+  `FullName is a Descriptor.`  
+- **Example:**  
+  `John Doe is a skilled software engineer.`  
+- **Requirements:**
+  - The name (FullName) must start with a capital letter and consist of two or more words.
+  - The sentence must include the string "is a" followed by a description (Descriptor) that ends with a period.
+
+#### 3.2 Education Sentence
+- **Fixed Format:**  
+  The sentence must start with the prefix: `"Holding"`
+- **Internal Structure:**  
+  A list (comma-separated) of education items must follow. Each item should be in the format:
+  ```
+  <Degree> in <Field> from <Institution>
+  ```
+- **Example:**  
+`Holding Master of Science in Artificial Intelligence from Stanford University, Bachelor of Science in Computer Science from Tokyo University.`
+
+#### 3.3 Experience Sentence
+- **Fixed Format:**  
+  The sentence must begin with a pronoun ("He" or "She") and follow this pattern:  
+  `He is a <level> engineer that has accumulated <years> years of experience at <list of companies>.`
+- **Internal Structure:**  
+  The list of companies should be comma-separated.
+- **Example:**  
+`He is a senior engineer that has accumulated 5 years of experience at ABC Corp, DEF Tech, GHI Innovations.`
+
+#### 3.4 Skills Sentence
+- **Fixed Format:**  
+  The sentence must begin with a possessive pronoun ("His" or "Her") followed by: `"strengths lie in"`
+- **Internal Structure:**  
+  A list of skills, separated by commas, should be provided.
+- **Example:**  
+`His strengths lie in Python programming, machine learning, web development with Flask.`
+
+#### 3.5 Contact Sentence
+- **Fixed Format:**  
+  The sentence must follow one of the following forms:
+  - `He can be reached at <Email>, <Phone>, or via LinkedIn at <LinkedIn>.`
+  - `Contact information: <Email>, <Phone>, LinkedIn: <LinkedIn>.`
+- **Example:**  
+  `He can be reached at johndoe@example.com, 123-456-7890, or via LinkedIn at linkedin.com/in/johndoe.`
 
 ### 4. Education
 - Must be labeled explicitly as **EDUCATION**.
@@ -65,7 +111,7 @@ The structure is designed to ensure that resumes can be accurately parsed and pr
 
 ## Example of a Valid Resume
 
-[Here](../data/test_resumes/highly-qualified-resume.pdf) is an example of a valid resume that adheres to the specified structure and formatting guidelines. It contains all the required sections, and the information is presented in a clear and structured manner, ensuring compliance with the outlined standards. The following is another example of a valid resume that adheres to the specified structure and formatting guidelines:
+[Here](../data/test_resumes/valid-summary-resume.pdf) is an example of a valid resume that adheres to the specified structure and formatting guidelines. It contains all the required sections, and the information is presented in a clear and structured manner, ensuring compliance with the outlined standards. The following is another example of a valid resume that adheres to the specified structure and formatting guidelines:
 ```plaintext
 John Doe
 
@@ -75,7 +121,11 @@ johndoe@email.com
 https://www.linkedin.com/in/johndoe
 
 SUMMARY:
-Experienced software developer with expertise in AI and machine learning. Passionate about building scalable solutions.
+John Doe is a skilled software engineer.
+Holding Master of Science in Artificial Intelligence from Stanford University, Bachelor of Science in Computer Science from Tokyo University.
+He is a senior engineer that has accumulated 5 years of experience at Google, Microsoft, Amazon.
+His strengths lie in Python programming, machine learning, web development with Flask.
+He can be reached at johndoe@example.com, 123-456-7890, or via LinkedIn at linkedin.com/in/johndoe.
 
 EDUCATION:
 B.Sc. in Computer Science, Stanford University

@@ -389,20 +389,19 @@ def test_resume_with_missing_sections():
     assert result == expected_result
 
 def test_resume_from_pdf():
-    import PyPDF2
-    pdf_path = "data/test_resumes/highly-qualified-resume.pdf"
-    with open(pdf_path, "rb") as pdf:
-        reader = PyPDF2.PdfReader(pdf, strict=False)
+    import fitz
+    pdf_path = "data/test_resumes/valid-summary-resume.pdf"
+    with fitz.open(pdf_path) as pdf:
         raw_text = ""
-        for page in reader.pages:
-            raw_text += page.extract_text()
+        for page in pdf:
+            raw_text += page.get_text()
 
     expected_result = {
         'name': 'SON GOKU',
         'contact_info': {
-            'email': 'hola@sitioincreíble.com',
+            'email': 'goku@kamehouse.com',
             'phone': '+1-234-567-8901',
-            'linkedin': 'https://www.linkedin.com/in/johndoe'
+            'linkedin': 'https://www.linkedin.com/in/son-goku'
         },
         'education': [
             'M.Sc. in Artificial Intelligence, Stanford University, 2021-2023',
@@ -414,7 +413,7 @@ def test_resume_from_pdf():
             'Intern, GHI Innovations, 2020-2021'
         ],
         'skills': ['Python', 'Machine Learning', 'Flask'],
-        'summary': 'I am a proactive, organized, and responsible person with excellent interpersonal relationships. With 5 years of experience in the field, I stand out for my teamwork, quick decision-making, and ability to handle pressure effectively. I am seeking a dynamic and challenging job position to continue advancing in my career.'
+        'summary': 'Son Goku is a proactive and organized software engineer. Holding Master of Science in Artificial Intelligence from Stanford University, Bachelor of Science in Computer Science from Tokyo University. He is a senior engineer that has accumulated 5 years of experience at ABC Corp, DEF Tech, GHI Innovations. His strengths lie in Python programming, machine learning, web development with Flask. He can be reached at goku@kamehouse.com, 234-567-8901, or via LinkedIn at linkedin.com/in/son-goku.'
     }
 
     result = preprocess_resume(raw_text)

@@ -10,7 +10,7 @@ def screen_resumes(job_requirements: dict, resume_paths: list) -> tuple[list, li
     for path in resume_paths:
         raw_text = extract_text_from_pdf(path)
         resume_data = preprocess_resume(raw_text)
-        valid, html_visualization, error = validate_summary(resume_data)
+        valid, html_visualization, error = validate_summary(resume_data["summary"])
         
         if valid:
             resume_data = classify_resume(resume_data, job_requirements)

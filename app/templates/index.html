@@ -19,7 +19,52 @@
         {% endif %}
         
         <div class="row justify-content-center">
-            <div class="col-md-8">
+            <div class="col-md-6">
+                <div class="alert alert-info" style="background-color: #eef5f3; border-color: #b0e0e6; color: #00897b">
+                    <h5 class="alert-heading">Especificaciones del CV</h5>
+
+                    <p><strong>1. Resumen estructurado (obligatorio):</strong> Incluya un párrafo de resumen con la siguiente estructura:</p>
+                    <ul>
+                        <li><strong>Nombre:</strong> "[Nombre completo] is a [descripción breve del rol actual o especialidad]."</li>
+                        <li><strong>Educación:</strong> "Holding [grado] in [campo] from [institución]."</li>
+                        <li><strong>Experiencia:</strong> "He/She is a [nivel] engineer that has accumulated [X] years of experience at [compañías]."</li>
+                        <li><strong>Habilidades:</strong> "His/Her strengths lie in [lista de habilidades separadas por coma]."</li>
+                        <li><strong>Contacto:</strong> "He/She can be reached at [correo], [teléfono], or via LinkedIn at [perfil]."</li>
+                    </ul>
+                    <p class="mb-2"><em>Ejemplo:</em> "Jane Doe is a passionate data engineer. Holding a Master of Science in Data Science from MIT. She is a senior engineer that has accumulated 6 years of experience at Google, Amazon. Her strengths lie in Python, SQL, cloud computing. She can be reached at jane@example.com, 123-456-7890, or via LinkedIn at linkedin.com/in/janedoe."</p>
+
+                    <hr>
+
+                    <p><strong>2. Contact Information:</strong> Debe contener al menos:</p>
+                    <ul>
+                        <li>Una dirección de correo válida (ej. jane@example.com)</li>
+                        <li>Un número de teléfono (con o sin código de país)</li>
+                        <li>Enlace a perfil de LinkedIn (ej. https://www.linkedin.com/in/janedoe)</li>
+                    </ul>
+
+                    <p><strong>3. Educación:</strong> Formato sugerido por línea:</p>
+                    <ul>
+                        <li>B.Sc. in Computer Science, Universidad Nacional Autónoma de México</li>
+                        <li>M.Sc. in Artificial Intelligence, Stanford University</li>
+                    </ul>
+
+                    <p><strong>4. Experiencia laboral:</strong> Formato obligatorio:</p>
+                    <ul>
+                        <li>[Puesto], [Empresa], [AñoInicio-AñoFin]</li>
+                        <li>Ejemplo: Software Engineer, Google, 2018-2021</li>
+                        <li>También se acepta "YYYY-Present"</li>
+                    </ul>
+
+                    <p><strong>5. Habilidades:</strong> Lista separada por comas o en líneas separadas. Ejemplo:</p>
+                    <ul>
+                        <li>Python, SQL, Machine Learning, Docker</li>
+                    </ul>
+
+                    <p><strong>⚠️ Importante:</strong> Utilice los encabezados en mayúsculas para cada sección del CV como: SUMMARY, EDUCATION, EXPERIENCE, SKILLS, CONTACT INFORMATION.</p>
+                </div>
+            </div>
+
+            <div class="col-md-6">
                 <div class="content-container">
                     <form action="/upload" method="post" enctype="multipart/form-data" id="uploadForm">
                         {{ form.hidden_tag() }}
