@@ -21,7 +21,7 @@ def test_rank_resumes_valid_input():
     assert [r["name"] for r in ranked] == ["Full Match", "Partial Match", "No Match"]
 
 def test_rank_resumes_empty_input():
-    """Test con lista vacía de resumes - versión adaptada al código actual"""
+   
     job_reqs = {
         "skills": ["Python", "Machine Learning"],
         "experience": ["Software Engineer"],
@@ -60,25 +60,25 @@ def test_rank_resumes_ties_handling():
 
 
 def test_score_resume_full_match():
-    """Test score con match completo"""
+   
     resume = {"skills": ["Python"], "education": ["B.Sc. CS"]}
     job_reqs = {"skills": ["Python"], "education": ["B.Sc. CS"]}
     assert score_resume(resume, job_reqs) == 30  
 
 def test_score_resume_no_match():
-    """Test score sin matches"""
+  
     resume = {"skills": ["Java"]}
     job_reqs = {"skills": ["Python"]}
     assert score_resume(resume, job_reqs) == 0
 
 def test_score_resume_partial_match():
-    """Test score con match parcial"""
+    
     resume = {"skills": ["Python"], "education": []}
     job_reqs = {"skills": ["Python", "ML"], "education": ["PhD"]}
     assert score_resume(resume, job_reqs) == 10  # Solo Python
 
 def test_score_resume_empty_requirements():
-    """Test con requisitos vacíos"""
+   
     assert score_resume({"skills": ["Python"]}, {}) == 0
 
 def test_score_resume_substring_matching():
