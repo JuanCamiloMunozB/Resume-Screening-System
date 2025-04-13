@@ -42,7 +42,6 @@ This Test Design Document outlines the comprehensive testing approach for valida
 | TS-07  | Full resume preprocessing and validation        |
 | TS-08  | PDF resume parsing and integration              |
 
-### **5.2 Resume Classification**
 
 ### **5.2 Resume Classification**
 
@@ -137,8 +136,8 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID     | Description                                  | Input Data                                                                                   | Expected Output       |
 |-----------|----------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
-| Test Case | Fully matches all job requirements           | B.Sc. in CS, Software Engineer, Python + Machine Learning + Flask                           | "Highly Qualified"    |
-| Test Case | Skills match with case variation             | B.Sc. in CS, Software Engineer, python + MACHINE LEARNING + flask                           | "Highly Qualified"    |
+| TC-01.1 | Fully matches all job requirements           | B.Sc. in CS, Software Engineer, Python + Machine Learning + Flask                           | "Highly Qualified"    |
+| TC-01.2 | Skills match with case variation             | B.Sc. in CS, Software Engineer, python + MACHINE LEARNING + flask                           | "Highly Qualified"    |
 
 
 
@@ -146,13 +145,13 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID     | Description                                           | Input Data                                                                                   | Expected Output       |
 |-----------|-------------------------------------------------------|----------------------------------------------------------------------------------------------|-----------------------|
-| Test Case | Partial: experience is insufficient                   | B.Sc. in CS, Intern at Tech Company, Python + Machine Learning + Flask                       | "Needs Review"        |
-| Test Case | Partial: invalid education, valid experience/skills   | Bachelor of Arts in Literature, Software Engineer, Python + Machine Learning + Flask        | "Needs Review"        |
-| Test Case | Partial: typo in one skill                            | B.Sc. in CS, Software Engineer, Pyhton + Machine Learning + Flask                            | "Needs Review"        |
-| Test Case | Partial: no skills, valid exp and edu                 | B.Sc. in CS, Software Engineer, []                                                           | "Needs Review"        |
-| Test Case | Partial: no experience, valid edu and skills          | B.Sc. in CS, [], Python + Machine Learning + Flask                                           | "Needs Review"        |
-| Test Case | Partial: valid exp and edu, partial match in skills   | B.Sc. in CS, Software Engineer, Python + Excel                                               | "Needs Review"        |
-| Test Case | Partial: similar education string                     | Bachelor in Computing, Software Engineer, Python + Machine Learning + Flask                 | "Needs Review"        |
+| TC-02.1 | Partial: experience is insufficient                   | B.Sc. in CS, Intern at Tech Company, Python + Machine Learning + Flask                       | "Needs Review"        |
+| TC-02.2 | Partial: invalid education, valid experience/skills   | Bachelor of Arts in Literature, Software Engineer, Python + Machine Learning + Flask        | "Needs Review"        |
+| TC-02.3 | Partial: typo in one skill                            | B.Sc. in CS, Software Engineer, Pyhton + Machine Learning + Flask                            | "Needs Review"        |
+| TC-02.4 | Partial: no skills, valid exp and edu                 | B.Sc. in CS, Software Engineer, []                                                           | "Needs Review"        |
+| TC-02.5 | Partial: no experience, valid edu and skills          | B.Sc. in CS, [], Python + Machine Learning + Flask                                           | "Needs Review"        |
+| TC-02.6 | Partial: valid exp and edu, partial match in skills   | B.Sc. in CS, Software Engineer, Python + Excel                                               | "Needs Review"        |
+| TC-02.7 | Partial: similar education string                     | Bachelor in Computing, Software Engineer, Python + Machine Learning + Flask                 | "Needs Review"        |
 
 
 
@@ -160,9 +159,9 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID     | Description                           | Input Data                                             | Expected Output       |
 |-----------|---------------------------------------|--------------------------------------------------------|-----------------------|
-| Test Case | Only education present                | B.Sc. in CS, [], []                                    | "Needs Review"        |
-| Test Case | Only skills present                   | [], [], Python + Machine Learning + Flask              | "Needs Review"        |
-| Test Case | Only experience present               | [], Software Engineer, []                              | "Needs Review"        |
+| TC-03.1| Only education present                | B.Sc. in CS, [], []                                    | "Needs Review"        |
+| TC-03.2| Only skills present                   | [], [], Python + Machine Learning + Flask              | "Needs Review"        |
+|TC-03.3 | Only experience present               | [], Software Engineer, []                              | "Needs Review"        |
 
 
 
@@ -170,9 +169,9 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 | TC-ID     | Description                           | Input Data                                                              | Expected Output       |
 |-----------|---------------------------------------|-------------------------------------------------------------------------|-----------------------|
-| Test Case | Completely empty resume               | [], [], []                                                              | "Rejected"            |
-| Test Case | Irrelevant education, exp, and skills | Dance Certification, Actor, Singing + Public Speaking                   | "Rejected"            |
-| Test Case | No match in any category              | High School, Salesperson, Communication + Teamwork                      | "Rejected"            |
+| TC-04.1| Completely empty resume               | [], [], []                                                              | "Rejected"            |
+| TC-04.2 | Irrelevant education, exp, and skills | Dance Certification, Actor, Singing + Public Speaking                   | "Rejected"            |
+| TC-04.3 | No match in any category              | High School, Salesperson, Communication + Teamwork                      | "Rejected"            |
 
 
 ### **Module: ranker.py**
