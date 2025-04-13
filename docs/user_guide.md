@@ -61,6 +61,8 @@ You can remove a tag by clicking on the "x" icon next to it. For the first three
 
 Next, you can add multiple PDF files to the program by clicking on the box that says "Drag and drop files here or click to upload." This will open a file explorer where you can select the files you want to upload. You can also drag and drop files into the box. The program will only accept PDF files, so if you try to upload a different type of file, it will show an error message after you submit the form. Once you have selected the files, they will be displayed below the box. You can remove a file by clicking on the "x" icon next to it.
 
+> **Important Note**: You can use the sample resumes available in the `data/test_resumes/` folder to test the program's functionality.
+
 To submit the form, click on the "Submit" button. The program will process the files and display the results on a new page:
 
 ![alt text](images/image-2.png)
