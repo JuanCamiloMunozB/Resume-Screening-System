@@ -4,7 +4,6 @@ from pyformlang.fst import FST
 
 
 def test_rank_resumes_valid_input():
-
     job_reqs = {
         "skills": ["Python", "ML"],
         "experience": ["Software Engineer"],
@@ -20,37 +19,37 @@ def test_rank_resumes_valid_input():
     ranked = rank_resumes(resumes, job_reqs)
     assert [r["name"] for r in ranked] == ["Full Match", "Partial Match", "No Match"]
 
+
 def test_rank_resumes_empty_input():
-   
     job_reqs = {
         "skills": ["Python", "Machine Learning"],
         "experience": ["Software Engineer"],
         "education": ["B.Sc. in Computer Science"]
     }
 
-  
     result = rank_resumes([], job_reqs)
     assert isinstance(result, list)
     assert len(result) == 0
+
+
 def test_rank_resumes_case_insensitive_matching():
-   
     resumes = [{"name": "Dev", "skills": ["PYTHON"], "experience": [], "education": []}]
     ranked = rank_resumes(resumes, {"skills": ["Python"]})
     assert ranked[0]["score"] > 0
 
+
 def test_rank_resumes_weights_calculation():
- 
     job_reqs = {
-        "skills": ["Python", "ML"],  
-        "education": ["PhD"]         
+        "skills": ["Python", "ML"],
+        "education": ["PhD"]
     }
     
     resume = {"name": "Candidate", "skills": ["Python"], "education": ["PhD"]}
     ranked = rank_resumes([resume], job_reqs)
-    assert ranked[0]["score"] == 30  
+    assert ranked[0]["score"] == 30
+
 
 def test_rank_resumes_ties_handling():
-  
     resumes = [
         {"name": "A", "skills": ["Python"]},
         {"name": "B", "skills": ["Python"]}
@@ -60,29 +59,28 @@ def test_rank_resumes_ties_handling():
 
 
 def test_score_resume_full_match():
-   
     resume = {"skills": ["Python"], "education": ["B.Sc. CS"]}
     job_reqs = {"skills": ["Python"], "education": ["B.Sc. CS"]}
-    assert score_resume(resume, job_reqs) == 30  
+    assert score_resume(resume, job_reqs) == 30
+
 
 def test_score_resume_no_match():
-  
     resume = {"skills": ["Java"]}
     job_reqs = {"skills": ["Python"]}
     assert score_resume(resume, job_reqs) == 0
 
+
 def test_score_resume_partial_match():
-    
     resume = {"skills": ["Python"], "education": []}
     job_reqs = {"skills": ["Python", "ML"], "education": ["PhD"]}
-    assert score_resume(resume, job_reqs) == 10  # Solo Python
+    assert score_resume(resume, job_reqs) == 10
+
 
 def test_score_resume_empty_requirements():
-   
     assert score_resume({"skills": ["Python"]}, {}) == 0
 
+
 def test_score_resume_substring_matching():
-    
     resume = {"skills": ["Python Programming"]}
     job_reqs = {"skills": ["Python"]}
     assert score_resume(resume, job_reqs) > 0
@@ -94,6 +92,7 @@ def test_build_fst_structure():
     assert len(fst.start_states) == 1
     assert len(fst.final_states) == 1
 
+
 def test_build_fst_transitions():
     fst = build_fst({"skills": ["Python"]})
     
@@ -104,18 +103,21 @@ def test_build_fst_transitions():
     )
     assert has_python_transition
 
+
 def test_build_fst_empty_input():
     fst = build_fst({})
     assert len(fst.start_states) == 1
     assert len(fst.final_states) == 1
 
+
 def test_build_fst_multiple_skills():
-   fst = build_fst({"skills": ["Python", "Java"]})
+    fst = build_fst({"skills": ["Python", "Java"]})
     python_count = sum(
         1 for (s_from, sym), dests in fst.transitions.items()
         if sym.value == "Python"
     )
     assert python_count == 1
+
 
 def test_build_fst_epsilon_transitions():
     fst = build_fst({"skills": ["Python"]})
