@@ -54,8 +54,23 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 
 ### **5.3 Resume Ranking**
+| ID     | Scenario Description                     |
+|--------|------------------------------------------|
+| TS-01  | Build FST with single skill requirement  |
+| TS-02  | Build FST with multiple categories       |
+| TS-03  | Verify epsilon transitions               |
+| TS-04  | Validate state transitions               |
+| TS-05  | Full match scoring                       |
+| TS-06  | Partial match scoring                    |
+| TS-07  | Case-insensitive matching                |
+| TS-08  | Substring matching                       |
+| TS-09  | Empty resume fields                      |
+| TS-10  | Basic ranking order                      |
+| TS-11  | Handling tie scores                      |
+| TS-12  | Empty input handling                     |
+| TS-13  | Single resume input                      |
 
-### **5.4 Resume Validation**
+
 
 ### **5.4 Resume Validation**
 
@@ -189,6 +204,41 @@ This Test Design Document outlines the comprehensive testing approach for valida
 
 
 ### **Module: ranker.py**
+#### **Test Case Group: FST Construction**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output   |
+|---------|--------------------------------------------|----------------------------------|-------------------|
+| TC-01.1 | Single skill FST construction              | {"skills": ["Python"]}           | Valid FST with Python transition |
+| TC-01.2 | Multi-category FST construction            | Full job requirements            | FST with all expected transitions |
+| TC-01.3 | Epsilon transition verification            | Any job requirements             | FST contains epsilon fallbacks |
+| TC-01.4 | Weight application verification            | Weighted requirements            | Output symbols contain correct weights |
+
+#### **Test Case Group: Resume Scoring**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output   |
+|---------|--------------------------------------------|----------------------------------|-------------------|
+| TC-02.1 | Full match scoring                         | Resume matching all requirements | Max possible score |
+| TC-02.2 | Partial category match                     | Matches only some categories     | Partial score      |
+| TC-02.3 | Case-insensitive match                     | "PYTHON" vs "Python"             | Full category score |
+| TC-02.4 | Substring match                            | "Python Dev" vs "Python"         | Full category score |
+| TC-02.5 | Empty resume fields                        | Resume with empty sections       | 0 score            |
+
+#### **Test Case Group: Ranking Functionality**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output   |
+|---------|--------------------------------------------|----------------------------------|-------------------|
+| TC-03.1 | Basic ranking order                        | 3 resumes with varying matches   | Correct score-based order |
+| TC-03.2 | Tie score handling                         | Resumes with identical scores    | Maintains input order |
+| TC-03.3 | Single resume input                        | List with one resume             | Single-item result |
+| TC-03.4 | Empty resume list                          | Empty list                       | Returns empty list |
+
+#### **Test Case Group: Edge Cases**
+
+| TC-ID   | Description                                | Input Data                       | Expected Output   |
+|---------|--------------------------------------------|----------------------------------|-------------------|
+| TC-04.1 | Empty job requirements                     | {}                               | 0 score for all   |
+| TC-04.2 | Missing resume sections                    | Resume missing some sections     | Partial scoring   |
+| TC-04.3 | Duplicate skills in resume                 | ["Python", "Python"]             | Counts once       |
 
 ### **Module: validator.py**
 

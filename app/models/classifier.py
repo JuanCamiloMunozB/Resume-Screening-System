@@ -150,4 +150,3 @@ if __name__ == "__main__":
     }
     classified_resume_rj = classify_resume(resume_data_rj, job_requirements)
     print("Rejected:", classified_resume_rj)
-

@@ -18,10 +18,10 @@ def build_fst(job_requirements: dict) -> FST:
     states = [State(i) for i in range(total_states)]
     fst.add_start_state(states[0])
 
-    # Construye las transiciones “en serie” para cada categoría
+    
     idx = 0
     for cat in categories:
-        # transición marker: estados[idx] --[cat/epsilon]--> states[idx+1]
+       
         fst.add_transition(
             states[idx],
             Symbol(cat),
@@ -30,7 +30,7 @@ def build_fst(job_requirements: dict) -> FST:
         )
         idx += 1
 
-        # por cada item, consume uno y emite peso
+        
         for item in job_requirements.get(cat, []):
             fst.add_transition(
                 states[idx],
@@ -38,7 +38,7 @@ def build_fst(job_requirements: dict) -> FST:
                 states[idx + 1],
                 [str(weights[cat])]
             )
-            # Transición alternativa: falta --> input epsilon, output 0
+            
             fst.add_transition(
                 states[idx],
                 Symbol("epsilon"),
@@ -63,7 +63,7 @@ def score_resume(resume_data: dict, job_requirements: dict) -> int:
         for required_item in job_requirements.get(cat, []):
             matched = False
             for resume_item in resume_items:
-                # Comparación semántica tolerante (subcadena + minúsculas)
+                
                 if required_item.lower() in resume_item.lower():
                     matched = True
                     break
@@ -72,9 +72,9 @@ def score_resume(resume_data: dict, job_requirements: dict) -> int:
                 input_seq.append(Symbol(required_item))
             else:
                 input_seq.append("epsilon")
-    print(f"Input sequence: {input_seq}")
+    
     translations = list(fst.translate(input_seq))
-    print(f"Translations: {translations}")
+    
     if not translations:
         return 0
 

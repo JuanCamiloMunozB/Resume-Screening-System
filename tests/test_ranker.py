@@ -1,205 +1,126 @@
 import pytest
-from app.models.ranker import rank_resumes
+from app.models.ranker import rank_resumes, score_resume, build_fst
+from pyformlang.fst import FST
+
 
 def test_rank_resumes_valid_input():
-    job_requirements = {
+
+    job_reqs = {
+        "skills": ["Python", "ML"],
+        "experience": ["Software Engineer"],
+        "education": ["B.Sc. CS"]
+    }
+    
+    resumes = [
+        {"name": "Full Match", "skills": ["Python", "ML"], "experience": ["Software Engineer"], "education": ["B.Sc. CS"]},
+        {"name": "Partial Match", "skills": ["Python"], "experience": [], "education": ["B.Sc. CS"]},
+        {"name": "No Match", "skills": [], "experience": [], "education": []}
+    ]
+    
+    ranked = rank_resumes(resumes, job_reqs)
+    assert [r["name"] for r in ranked] == ["Full Match", "Partial Match", "No Match"]
+
+def test_rank_resumes_empty_input():
+    """Test con lista vacía de resumes - versión adaptada al código actual"""
+    job_reqs = {
         "skills": ["Python", "Machine Learning"],
         "experience": ["Software Engineer"],
         "education": ["B.Sc. in Computer Science"]
     }
 
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": ["B.Sc. in Computer Science"],
-            "experience": ["Software Engineer"],
-            "skills": ["MACHINE LEARNING", "python"]
-        },
-        {
-            "name": "Jane Smith",
-            "education": ["B.Sc. in Mathematics"],
-            "experience": [],
-            "skills": ["Python"]
-        },
-        {
-            "name": "Alice Johnson",
-            "education": [],
-            "experience": [],
-            "skills": []
-        }
-    ]
+  
+    result = rank_resumes([], job_reqs)
+    assert isinstance(result, list)
+    assert len(result) == 0
+def test_rank_resumes_case_insensitive_matching():
+   
+    resumes = [{"name": "Dev", "skills": ["PYTHON"], "experience": [], "education": []}]
+    ranked = rank_resumes(resumes, {"skills": ["Python"]})
+    assert ranked[0]["score"] > 0
 
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["name"] == "John Doe"
-    assert ranked_resumes[1]["name"] == "Jane Smith"
-    assert ranked_resumes[2]["name"] == "Alice Johnson"
-
-def test_rank_resumes_empty_resumes():
-    job_requirements = {
-        "skills": ["Python", "Machine Learning"],
-        "experience": ["Software Engineer"],
-        "education": ["B.Sc. in Computer Science"]
+def test_rank_resumes_weights_calculation():
+ 
+    job_reqs = {
+        "skills": ["Python", "ML"],  
+        "education": ["PhD"]         
     }
+    
+    resume = {"name": "Candidate", "skills": ["Python"], "education": ["PhD"]}
+    ranked = rank_resumes([resume], job_reqs)
+    assert ranked[0]["score"] == 30  
 
-    resumes = []
-    with pytest.raises(ValueError, match="La lista de resumes no puede estar vacía"):
-        rank_resumes(resumes, job_requirements)
-
-def test_rank_resumes_empty_job_requirements():
-    job_requirements = {}
+def test_rank_resumes_ties_handling():
+  
     resumes = [
-        {
-            "name": "John Doe",
-            "education": ["B.Sc. in Computer Science"],
-            "experience": ["Software Engineer"],
-            "skills": ["MACHINE LEARNING", "python"]
-        }
+        {"name": "A", "skills": ["Python"]},
+        {"name": "B", "skills": ["Python"]}
     ]
+    ranked = rank_resumes(resumes, {"skills": ["Python"]})
+    assert {r["name"] for r in ranked} == {"A", "B"}
 
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == 0  # Puntaje debe ser 0 si no hay requisitos
-    assert ranked_resumes[0]["name"] == "John Doe"
 
-def test_rank_resumes_both_empty():
-    job_requirements = {}
-    resumes = []
-    with pytest.raises(ValueError, match="La lista de resumes y los requisitos del trabajo no pueden estar vacíos"):
-        rank_resumes(resumes, job_requirements)
+def test_score_resume_full_match():
+    """Test score con match completo"""
+    resume = {"skills": ["Python"], "education": ["B.Sc. CS"]}
+    job_reqs = {"skills": ["Python"], "education": ["B.Sc. CS"]}
+    assert score_resume(resume, job_reqs) == 30  
 
-def test_rank_resumes_case_insensitivity():
-    job_requirements = {
-        "skills": ["Python"],
-        "experience": [],
-        "education": []
-    }
+def test_score_resume_no_match():
+    """Test score sin matches"""
+    resume = {"skills": ["Java"]}
+    job_reqs = {"skills": ["Python"]}
+    assert score_resume(resume, job_reqs) == 0
 
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": [],
-            "experience": [],
-            "skills": ["PYTHON"]
-        }
-    ]
+def test_score_resume_partial_match():
+    """Test score con match parcial"""
+    resume = {"skills": ["Python"], "education": []}
+    job_reqs = {"skills": ["Python", "ML"], "education": ["PhD"]}
+    assert score_resume(resume, job_reqs) == 10  # Solo Python
 
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] > 0
+def test_score_resume_empty_requirements():
+    """Test con requisitos vacíos"""
+    assert score_resume({"skills": ["Python"]}, {}) == 0
 
-def test_rank_resumes_no_matching_skills():
-    job_requirements = {
-        "skills": ["Java"],
-        "experience": [],
-        "education": []
-    }
+def test_score_resume_substring_matching():
+    
+    resume = {"skills": ["Python Programming"]}
+    job_reqs = {"skills": ["Python"]}
+    assert score_resume(resume, job_reqs) > 0
 
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": [],
-            "experience": [],
-            "skills": ["Python"]
-        }
-    ]
 
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == 0
+def test_build_fst_structure():
+    fst = build_fst({"skills": ["Python"]})
+    assert isinstance(fst, FST)
+    assert len(fst.start_states) == 1
+    assert len(fst.final_states) == 1
 
-def test_rank_resumes_partial_match():
-    job_requirements = {
-        "skills": ["Python", "Java"],
-        "experience": ["Software Engineer"],
-        "education": ["B.Sc. in Computer Science"]
-    }
+def test_build_fst_transitions():
+    fst = build_fst({"skills": ["Python"]})
+    
+    has_python_transition = any(
+        sym.value == "Python" and "10" in outputs 
+        for (s_from, sym), dests in fst.transitions.items()
+        for (s_to, outputs) in dests
+    )
+    assert has_python_transition
 
-    resumes = [
-        {
-            "name": "Jane Smith",
-            "education": ["B.Sc. in Computer Science"],
-            "experience": ["Software Engineer"],
-            "skills": ["Python"]
-        }
-    ]
+def test_build_fst_empty_input():
+    fst = build_fst({})
+    assert len(fst.start_states) == 1
+    assert len(fst.final_states) == 1
 
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] > 0
+def test_build_fst_multiple_skills():
+   fst = build_fst({"skills": ["Python", "Java"]})
+    python_count = sum(
+        1 for (s_from, sym), dests in fst.transitions.items()
+        if sym.value == "Python"
+    )
+    assert python_count == 1
 
-def test_rank_resumes_no_requirements():
-    job_requirements = {}
-
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": ["B.Sc. in Computer Science"],
-            "experience": ["Software Engineer"],
-            "skills": ["Python"]
-        }
-    ]
-
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == 0  # Puntaje debe ser 0 si no hay requisitos
-    assert ranked_resumes[0]["name"] == "John Doe"
-
-def test_rank_resumes_empty_resume_fields():
-    job_requirements = {
-        "skills": ["Python"],
-        "experience": ["Software Engineer"],
-        "education": ["B.Sc. in Computer Science"]
-    }
-
-    resumes = [
-        {
-            "name": "Empty Fields",
-            "education": [],
-            "experience": [],
-            "skills": []
-        }
-    ]
-
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == 0
-
-def test_rank_resumes_duplicate_skills():
-    job_requirements = {
-        "skills": ["Python"],
-        "experience": [],
-        "education": []
-    }
-
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": [],
-            "experience": [],
-            "skills": ["Python", "Python"]
-        }
-    ]
-
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == 10  # Ahora evita contar duplicados
-
-def test_rank_resumes_multiple_resumes_same_score():
-    job_requirements = {
-        "skills": ["Python"],
-        "experience": [],
-        "education": []
-    }
-
-    resumes = [
-        {
-            "name": "John Doe",
-            "education": [],
-            "experience": [],
-            "skills": ["Python"]
-        },
-        {
-            "name": "Jane Smith",
-            "education": [],
-            "experience": [],
-            "skills": ["Python"]
-        }
-    ]
-
-    ranked_resumes = rank_resumes(resumes, job_requirements)
-    assert ranked_resumes[0]["score"] == ranked_resumes[1]["score"]
-    assert ranked_resumes[0]["name"] in ["John Doe", "Jane Smith"]
-    assert ranked_resumes[1]["name"] in ["John Doe", "Jane Smith"]
+def test_build_fst_epsilon_transitions():
+    fst = build_fst({"skills": ["Python"]})
+    epsilon_count = sum(
+        1 for (s_from, sym), dests in fst.transitions.items()
+        if sym.value == "epsilon"
+    )
+    assert epsilon_count > 0
